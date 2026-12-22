@@ -6,7 +6,7 @@ import { git } from '../router.js';
 import { useOyun } from '../state/GameContext.jsx';
 
 export default function Onboarding() {
-  const { durum, arkadasSec } = useOyun();
+  const { durum, arkadasSec, hesap } = useOyun();
   const [secili, setSecili] = useState(durum.arkadas || 'bulut');
   const a = arkadasBul(secili);
 
@@ -59,7 +59,7 @@ export default function Onboarding() {
         </div>
         <div style={{ flexGrow: 1 }} />
         <button className="dugme birincil buyuk" onClick={basla}>Maceraya başla</button>
-        <button className="metin-dugme" onClick={() => git('/hesap')}>Zaten hesabın var mı? Giriş yap</button>
+        <button className="metin-dugme" onClick={() => git('/hesap')}>{hesap ? 'Hesabınla giriş yaptın · Hesabım' : 'Zaten hesabın var mı? Giriş yap'}</button>
       </section>
     </main>
   );
