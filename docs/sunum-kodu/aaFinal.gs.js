@@ -57,7 +57,7 @@ function aaFinal() {
   kapak.getShapes().filter(x => mt(x).indexOf('Affiliate Entegreli Karar Destek') === 0).forEach(x => x.getText().setText('AI Wellness Asistanı'));
   let n0 = kapak.getPageElements().length;
   yazi(kapak, 60, 200, 840, 24, 'Affiliate entegreli, yapay zeka destekli karar destek sistemi', { boyut: 14 });
-  kutu(kapak, 750, 470, 340, 64, 'Canlı adres: wellness-asistani.vercel.app\nYouTube: video yüklenince eklenecek', { dolgu: '#FFFFFF', cizgi: MAVI, boyut: 11, sola: true, ilkKalin: false });
+  kutu(kapak, 750, 470, 340, 64, 'Canlı adres: wellness-asistani.vercel.app\nYouTube: https://youtu.be/L7goH1aU8co', { dolgu: '#FFFFFF', cizgi: MAVI, boyut: 11, sola: true, ilkKalin: false });
   isaretle(kapak, n0);
 
   // ===== 2. PROBLEM
