@@ -235,3 +235,32 @@ export async function sunucudanGetir() {
     tiklamalar: (tiklamalar || []).map((t) => ({ oneri: t.oneri_id, zaman: t.zaman }))
   };
 }
+
+// ---------- Kitap önerileri (herkes okur) ----------
+export async function onerileriGetir() {
+  const cevap = await fetch(`${SUPABASE_URL}/rest/v1/oneriler?select=*&order=bolum.asc`, {
+    headers: { apikey: SUPABASE_ANAHTAR, Authorization: `Bearer ${SUPABASE_ANAHTAR}` }
+  });
+  if (!cevap.ok) throw new Error(`rest-${cevap.status}`);
+  return cevap.json();
+}
+
+// ---------- Yönetici (ikinci rol) ----------
+// Rol veritabanındaki "yoneticiler" tablosundan gelir; yetki kontrolü sunucuda (RLS) yapılır.
+export async function yoneticiMi() {
+  try {
+    return (await rest('rpc/yonetici_mi', { method: 'POST', govde: {} })) === true;
+  } catch {
+    return false;
+  }
+}
+export const yoneticiIstatistik = () => rest('rpc/yonetici_istatistik', { method: 'POST', govde: {} });
+export const oneriKaydet = (o) =>
+  rest('oneriler?on_conflict=id', { method: 'POST', govde: { ...o, guncellendi: new Date().toISOString() }, prefer: 'resolution=merge-duplicates,return=minimal' });
+export const oneriSil = (id) => rest(`oneriler?id=eq.${encodeURIComponent(id)}`, { method: 'DELETE' });
+
+// ---------- Günlük kaydı silme ----------
+export async function gunlukSilSunucu(tarih) {
+  if (!(await gecerliOturum())) return;
+  await rest(`duygu_gunlugu?tarih=eq.${tarih}`, { method: 'DELETE' });
+}

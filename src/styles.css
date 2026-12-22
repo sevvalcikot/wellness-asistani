@@ -498,3 +498,17 @@ input.metin-alani { padding: 11px 14px; }
 .gizlilik-liste { margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 4px; }
 .sifre-formu { display: flex; flex-direction: column; gap: 8px; margin: 4px 0; padding: 10px 12px; border: 2px solid var(--murekkep); border-radius: 14px; background: #F4F9FF; }
 .metin-dugme.sol-hizali { align-self: flex-start; padding: 6px 0; font-size: 14px; color: var(--murekkep); }
+
+/* ---------- Duygu günlüğü: kayıt listesi ---------- */
+.kayit-listesi { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
+.kayit-satiri { display: flex; align-items: flex-start; gap: 10px; padding: 10px; border: 2px solid #EDE3D6; border-radius: 14px; background: #FFFDF8; }
+.kayit-ozet { font-size: 13px; overflow-wrap: anywhere; }
+.kayit-dugmeleri { display: flex; flex-direction: column; gap: 6px; flex-shrink: 0; }
+.hap.tehlike-yazi { color: #B42318; }
+
+/* ---------- Yönetici paneli ---------- */
+.istatistikler { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.istatistik { background: #FFFFFF; border: 2px solid var(--murekkep); border-radius: 14px; padding: 10px 6px; display: flex; flex-direction: column; align-items: center; text-align: center; }
+.istatistik b { font-family: 'Baloo 2', sans-serif; font-size: 26px; line-height: 1; }
+.istatistik span { font-size: 12px; font-weight: 800; color: #5B6472; }
+select.metin-alani { appearance: auto; }

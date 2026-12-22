@@ -2,7 +2,7 @@
 // Ekranlar bu bilgilere useOyun() ile ulaşır.
 import { createContext, useContext, useEffect, useReducer, useState } from 'react';
 import { durumuKaydet, durumuSil, durumuYukle } from '../services/storage.js';
-import { bekleyenOnayiTamamla, cikisYap, girisYap, hesabimiSil, sifreDegistir, sifreSifirlamaIste, kayitliOturum, kayitOl, sunucudanGetir, sunucuyaKaydet } from '../services/supabase.js';
+import { gunlukSilSunucu, bekleyenOnayiTamamla, cikisYap, girisYap, hesabimiSil, sifreDegistir, sifreSifirlamaIste, kayitliOturum, kayitOl, sunucudanGetir, sunucuyaKaydet } from '../services/supabase.js';
 import { BASLANGIC_JETONU, GOREV_BONUS_XP, GUNLUK_GOREVLER } from '../data/rewards.js';
 import { GUNLUK_XP, dunAnahtari, gunAnahtari, seviye } from './rules.js';
 
@@ -91,11 +91,14 @@ function reducer(durum, eylem) {
 
     case 'GUNLUK_KAYDET': {
       // Aynı gün tekrar yazılırsa kayıt güncellenir. Günün ilk kaydı +10 XP.
-      const k = { ...eylem.kayit, tarih: gunAnahtari() };
+      const k = { ...eylem.kayit, tarih: eylem.kayit.tarih || gunAnahtari() }; // geçmiş bir kayıt da düzenlenebilir
       const ilkKayit = !d.gunluk.some((g) => g.tarih === k.tarih);
       const gunluk = [...d.gunluk.filter((g) => g.tarih !== k.tarih), k].sort((a, b) => a.tarih.localeCompare(b.tarih)).slice(-120);
       return { ...d, gunluk, xp: d.xp + (ilkKayit ? GUNLUK_XP : 0), seri: seriyiGuncelle(d.seri) };
     }
+
+    case 'GUNLUK_SIL':
+      return { ...d, gunluk: d.gunluk.filter((g) => g.tarih !== eylem.tarih) };
 
     case 'PLAN_KAYDET':
       return { ...d, plan: eylem.plan };
@@ -245,6 +248,10 @@ export function OyunSaglayici({ children }) {
     xpEkle: (xp, gorev) => gonder({ tur: 'XP_EKLE', xp, gorev }),
     planKaydet: (plan) => gonder({ tur: 'PLAN_KAYDET', plan }),
     gunlukKaydet: (kayit) => gonder({ tur: 'GUNLUK_KAYDET', kayit }),
+    gunlukSil: (tarih) => {
+      gonder({ tur: 'GUNLUK_SIL', tarih });
+      if (hesap) gunlukSilSunucu(tarih).catch(() => {});
+    },
     tiklamaKaydet: (oneriId) => gonder({ tur: 'TIKLAMA_KAYDET', oneriId }),
     sifirla: () => {
       durumuSil();

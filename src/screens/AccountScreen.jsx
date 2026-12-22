@@ -5,6 +5,7 @@ import Companion from '../components/Companion.jsx';
 import { git } from '../router.js';
 import { useOyun } from '../state/GameContext.jsx';
 import { SIFRE_SIFIRLAMA_AKTIF } from '../config.js';
+import { yoneticiMi } from '../services/supabase.js';
 
 const SENKRON_METNI = {
   bekliyor: 'Bağlanıyor…',
@@ -16,6 +17,11 @@ const SENKRON_METNI = {
 export default function AccountScreen() {
   const { durum, hesap, senkron, hesapIslemleri, onayMesaji, sifreYenile } = useOyun();
   const [mod, setMod] = useState('kayit'); // 'kayit' | 'giris' | 'unuttum'
+  const [yonetici, setYonetici] = useState(false);
+  useEffect(() => {
+    if (!hesap) return setYonetici(false);
+    yoneticiMi().then(setYonetici);
+  }, [hesap]);
   const [email, setEmail] = useState('');
   const [sifre, setSifre] = useState('');
   const [riza, setRiza] = useState(false);
@@ -100,6 +106,8 @@ export default function AccountScreen() {
           <section className="beyaz-panel" style={{ marginTop: 0 }}>
             <div className="ust-etiket" style={{ color: '#2E8A45' }}>GİRİŞ YAPILDI</div>
             <div className="govde" style={{ fontSize: 16, wordBreak: 'break-all' }}><b>{hesap.email}</b></div>
+            <div className="govde">Rol: <b>{yonetici ? 'Yönetici' : 'Kullanıcı'}</b></div>
+            {yonetici && <button className="dugme birincil" onClick={() => git('/yonetici')}>Yönetici paneli</button>}
             {mesaj?.tur === 'bilgi' && <div className="kucuk-bildirim" role="status">{mesaj.metin}</div>}
             <div className="govde soluk" role="status">{SENKRON_METNI[senkron]}</div>
             {sifreFormuAcik ? (

@@ -1,4 +1,5 @@
 // Duygu Günlüğü: her gün ruh hâlini kaydet, son 7 günü grafikte gör.
+// Kayıtlarım: tüm kayıtları listele, geçmiş bir kaydı düzenle ya da sil.
 import { useState } from 'react';
 import Companion from '../components/Companion.jsx';
 import MoodFace from '../components/MoodFace.jsx';
@@ -9,21 +10,47 @@ import { useOyun } from '../state/GameContext.jsx';
 import { GUNLUK_XP, gunAnahtari, sonGunler } from '../state/rules.js';
 
 export default function MoodJournalScreen() {
-  const { durum, gunlukKaydet } = useOyun();
+  const { durum, gunlukKaydet, gunlukSil } = useOyun();
   const bugunKaydi = durum.gunluk.find((g) => g.tarih === gunAnahtari());
   const [duzenle, setDuzenle] = useState(!bugunKaydi);
   const [deger, setDeger] = useState(bugunKaydi?.ruhHali ?? null);
   const [duygular, setDuygular] = useState(bugunKaydi?.duygular ?? []);
   const [not, setNot] = useState(bugunKaydi?.not ?? '');
   const [kriz, setKriz] = useState(false);
+  const [duzenlenen, setDuzenlenen] = useState(null); // null = bugün, yoksa geçmiş kaydın tarihi
+  const [silinecek, setSilinecek] = useState(null);
+  const [bilgi, setBilgi] = useState('');
+
+  const formuAc = (kayit) => {
+    setDuzenlenen(kayit && kayit.tarih !== gunAnahtari() ? kayit.tarih : null);
+    setDeger(kayit?.ruhHali ?? null);
+    setDuygular(kayit?.duygular ?? []);
+    setNot(kayit?.not ?? '');
+    setBilgi('');
+    setDuzenle(true);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+  const sil = (tarih) => {
+    gunlukSil(tarih);
+    setSilinecek(null);
+    setBilgi(`${tarihMetni(tarih)} kaydı silindi.`);
+    if (tarih === gunAnahtari()) { setDeger(null); setDuygular([]); setNot(''); setDuzenle(true); setDuzenlenen(null); }
+  };
+  const kayitlar = [...durum.gunluk].sort((a, b) => b.tarih.localeCompare(a.tarih));
 
   const duyguSec = (d) => setDuygular((l) => (l.includes(d) ? l.filter((x) => x !== d) : [...l, d].slice(0, 3)));
 
   const kaydet = () => {
     if (!deger) return;
     if (krizVarMi(not)) setKriz(true); // yine de kaydedilir; ama önce destek penceresi gösterilir
-    gunlukKaydet({ ruhHali: deger, duygular, not: not.trim() });
-    setDuzenle(false);
+    gunlukKaydet({ ruhHali: deger, duygular, not: not.trim(), ...(duzenlenen ? { tarih: duzenlenen } : {}) });
+    setBilgi(duzenlenen ? `${tarihMetni(duzenlenen)} kaydı güncellendi.` : '');
+    setDuzenlenen(null);
+    if (duzenlenen) {
+      // geçmiş kayıt kaydedildi: form bugüne döner
+      setDeger(bugunKaydi?.ruhHali ?? null); setDuygular(bugunKaydi?.duygular ?? []); setNot(bugunKaydi?.not ?? '');
+      setDuzenle(!bugunKaydi);
+    } else setDuzenle(false);
   };
 
   return (
@@ -39,7 +66,7 @@ export default function MoodJournalScreen() {
       <div className="icerik-dolgu" style={{ paddingTop: 4, gap: 16 }}>
         {duzenle ? (
           <section className="beyaz-panel" style={{ marginTop: 0, gap: 14 }} aria-labelledby="bugun-baslik">
-            <h2 id="bugun-baslik" className="baslik-orta">Bugün nasıl hissediyorsun?</h2>
+            <h2 id="bugun-baslik" className="baslik-orta">{duzenlenen ? `${tarihMetni(duzenlenen)} kaydını düzenle` : 'Bugün nasıl hissediyorsun?'}</h2>
             <div className="ruh-halleri" role="radiogroup" aria-label="Ruh hâli">
               {RUH_HALLERI.map((r) => (
                 <button key={r.deger} role="radio" aria-checked={deger === r.deger} className={'ruh-hali' + (deger === r.deger ? ' secili' : '')} onClick={() => setDeger(r.deger)}>
@@ -64,8 +91,9 @@ export default function MoodJournalScreen() {
             </label>
 
             <button className="dugme birincil" onClick={kaydet} disabled={!deger}>
-              {bugunKaydi ? 'Güncelle' : `Kaydet (+${GUNLUK_XP} XP)`}
+              {duzenlenen || bugunKaydi ? 'Güncelle' : `Kaydet (+${GUNLUK_XP} XP)`}
             </button>
+            {duzenlenen && <button className="dugme beyaz" onClick={() => formuAc(bugunKaydi)}>Vazgeç</button>}
           </section>
         ) : (
           <section className="beyaz-panel pat" style={{ marginTop: 0, flexDirection: 'row', alignItems: 'center', gap: 12 }}>
@@ -75,11 +103,45 @@ export default function MoodJournalScreen() {
               <div className="govde"><b>{ruhHali(bugunKaydi.ruhHali)?.ad}</b>{bugunKaydi.duygular.length ? ` · ${bugunKaydi.duygular.join(', ')}` : ''}</div>
               {bugunKaydi.not && <div className="govde soluk">“{bugunKaydi.not}”</div>}
             </div>
-            <button className="hap beyaz" onClick={() => setDuzenle(true)}>Düzenle</button>
+            <button className="hap beyaz" onClick={() => formuAc(bugunKaydi)}>Düzenle</button>
           </section>
         )}
 
+        {bilgi && <div className="kucuk-bildirim" role="status">{bilgi}</div>}
+
         <HaftalikGrafik gunluk={durum.gunluk} />
+
+        <section className="beyaz-panel" style={{ marginTop: 0 }} aria-labelledby="kayitlar-baslik">
+          <h2 id="kayitlar-baslik" className="baslik-orta">Kayıtlarım <span className="soluk" style={{ fontSize: 14 }}>({kayitlar.length})</span></h2>
+          {kayitlar.length === 0 ? (
+            <div className="govde soluk">Henüz kayıt yok.</div>
+          ) : (
+            <ul className="kayit-listesi">
+              {kayitlar.map((k) => (
+                <li key={k.tarih} className="kayit-satiri">
+                  <MoodFace deger={k.ruhHali} boyut={34} />
+                  <div style={{ flexGrow: 1, minWidth: 0 }}>
+                    <div className="govde"><b>{tarihMetni(k.tarih)}</b> · {ruhHali(k.ruhHali)?.ad}</div>
+                    {(k.duygular.length > 0 || k.not) && <div className="govde soluk kayit-ozet">{[k.duygular.join(', '), k.not && `“${k.not}”`].filter(Boolean).join(' · ')}</div>}
+                    {silinecek === k.tarih && (
+                      <div className="silme-onayi" style={{ marginTop: 6 }} role="group" aria-label="Kayıt silme onayı">
+                        <div className="govde">Bu kayıt silinsin mi?</div>
+                        <button className="dugme tehlike" onClick={() => sil(k.tarih)}>Evet, sil</button>
+                        <button className="dugme beyaz" onClick={() => setSilinecek(null)}>Vazgeç</button>
+                      </div>
+                    )}
+                  </div>
+                  {silinecek !== k.tarih && (
+                    <div className="kayit-dugmeleri">
+                      <button className="hap beyaz" onClick={() => formuAc(k)} aria-label={`${tarihMetni(k.tarih)} kaydını düzenle`}>Düzenle</button>
+                      <button className="hap beyaz tehlike-yazi" onClick={() => setSilinecek(k.tarih)} aria-label={`${tarihMetni(k.tarih)} kaydını sil`}>Sil</button>
+                    </div>
+                  )}
+                </li>
+              ))}
+            </ul>
+          )}
+        </section>
       </div>
 
       <div style={{ flexGrow: 1, minHeight: 16 }} />
@@ -138,4 +200,9 @@ function HaftalikGrafik({ gunluk }) {
       </div>
     </section>
   );
+}
+
+function tarihMetni(tarih) {
+  if (tarih === gunAnahtari()) return 'Bugün';
+  return new Date(`${tarih}T12:00:00`).toLocaleDateString('tr-TR', { day: 'numeric', month: 'long', weekday: 'short' });
 }

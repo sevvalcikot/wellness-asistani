@@ -2,7 +2,8 @@
 import { useEffect, useState } from 'react';
 import { Kitap, RozetSimgesi, Yildiz } from '../components/Icons.jsx';
 import { arkadasBul } from '../data/companions.js';
-import { ONERILER, ORTAKLIK_AKTIF } from '../data/recommendations.js';
+import { ORTAKLIK_AKTIF } from '../data/recommendations.js';
+import { bolumOnerisi, useOneriler } from '../services/oneriler.js';
 import { ROZETLER } from '../data/rewards.js';
 import { git } from '../router.js';
 import { useOyun } from '../state/GameContext.jsx';
@@ -16,6 +17,7 @@ const KONFETI = [
 export default function WinScreen() {
   const { durum, tiklamaKaydet } = useOyun();
   const [bildirim, setBildirim] = useState('');
+  const oneriSatirlari = useOneriler();
   const o = durum.sonOdul;
 
   useEffect(() => {
@@ -31,7 +33,7 @@ export default function WinScreen() {
 
   const arkadas = arkadasBul(durum.arkadas);
   const kalan = SEVIYE_BASINA_XP - seviyeIlerleme(durum.xp);
-  const oneri = ONERILER[o.bolumId];
+  const oneri = bolumOnerisi(oneriSatirlari, o.bolumId);
   const rozet = ROZETLER.find((r) => r.id === o.rozet);
   const yeniRozet = rozet && o.yeniRozetler.includes(rozet.id);
 

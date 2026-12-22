@@ -12,6 +12,7 @@ import MoodJournalScreen from './screens/MoodJournalScreen.jsx';
 import Onboarding from './screens/Onboarding.jsx';
 import PlanScreen from './screens/PlanScreen.jsx';
 import PrivacyScreen from './screens/PrivacyScreen.jsx';
+import AdminScreen from './screens/AdminScreen.jsx';
 import QuizGame from './screens/QuizGame.jsx';
 import RoomScreen from './screens/RoomScreen.jsx';
 import ThoughtGame from './screens/ThoughtGame.jsx';
@@ -22,6 +23,7 @@ const EKRANLAR = {
   '/plan': PlanScreen,
   '/hesap': AccountScreen,
   '/gizlilik': PrivacyScreen,
+  '/yonetici': AdminScreen,
   '/defter': JournalScreen,
   '/harita': MapScreen,
   '/oyunlar': GamesScreen,
@@ -39,8 +41,9 @@ export default function App() {
   const { durum } = useOyun();
 
   // Yol arkadaşı seçilmediyse önce başlangıç ekranı; bilinmeyen adresler haritaya gider
-  // (Hesap ve aydınlatma metni, yol arkadaşı seçmeden de açılabilir: başka cihazda açılmış hesaba giriş için)
-  const hedef = !durum.arkadas && yol !== '/hesap' && yol !== '/gizlilik' ? '/baslangic' : EKRANLAR[yol] ? yol : '/harita';
+  // (Hesap, aydınlatma metni ve yönetici paneli yol arkadaşı seçmeden de açılabilir: başka cihazda açılmış hesaba giriş için)
+  const SERBEST = ['/hesap', '/gizlilik', '/yonetici'];
+  const hedef = !durum.arkadas && !SERBEST.includes(yol) ? '/baslangic' : EKRANLAR[yol] ? yol : '/harita';
   useEffect(() => {
     if (hedef !== yol) git(hedef);
   }, [hedef, yol]);
